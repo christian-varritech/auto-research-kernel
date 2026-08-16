@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Varritech - Auto-Research Kernel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 1200px;
+            height: 1200px;
+            font-family: 'Chakra Petch', sans-serif;
+            background: #0a0020;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Freeform gradient blobs (NOT linear/radial) */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+        }
+        
+        .blob-1 {
+            width: 600px;
+            height: 600px;
+            background: #7c3aed;
+            top: -200px;
+            right: -200px;
+        }
+        
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: #06b6d4;
+            bottom: -150px;
+            left: -150px;
+        }
+        
+        .blob-3 {
+            width: 400px;
+            height: 400px;
+            background: #d946ef;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* Scanlines overlay */
+        .scanlines {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.1) 0px,
+                rgba(0, 0, 0, 0.1) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        /* Vignette */
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                ellipse at center,
+                transparent 0%,
+                transparent 50%,
+                rgba(10, 0, 32, 0.8) 100%
+            );
+            pointer-events: none;
+            z-index: 11;
+        }
+        
+        /* Bauhaus shapes (8-15% opacity) */
+        .bauhaus {
+            position: absolute;
+            opacity: 0.12;
+        }
+        
+        .bauhaus-circle {
+            width: 200px;
+            height: 200px;
+            border: 8px solid #00ff00;
+            border-radius: 50%;
+            top: 100px;
+            left: 100px;
+        }
+        
+        .bauhaus-rect {
+            width: 150px;
+            height: 150px;
+            background: #ffff00;
+            bottom: 200px;
+            right: 150px;
+            transform: rotate(15deg);
+        }
+        
+        .bauhaus-triangle {
+            width: 0;
+            height: 0;
+            border-left: 100px solid transparent;
+            border-right: 100px solid transparent;
+            border-bottom: 173px solid #ff00ff;
+            top: 400px;
+            right: 300px;
+            opacity: 0.1;
+        }
+        
+        /* Main content container */
+        .container {
+            position: relative;
+            z-index: 20;
+            padding: 80px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        /* Logo */
+        .logo-container {
+            width: 120px;
+            height: 120px;
+            background-image: url('varritech-logo.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: invert(1) brightness(2);
+            margin-bottom: 40px;
+        }
+        
+        /* Hook - strikethrough + chartreuse pivot */
+        .hook {
+            font-size: 64px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.1;
+            margin-bottom: 40px;
+        }
+        
+        .hook-strike {
+            text-decoration: line-through;
+            opacity: 0.5;
+            color: #9ca3af;
+        }
+        
+        .hook-pivot {
+            color: #ccff00; /* Chartreuse */
+        }
+        
+        /* Stat pills */
+        .stats {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+        
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 16px 32px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ccff00;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #ffffff;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Glassmorphism diff card */
+        .diff-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 60px;
+        }
+        
+        .diff-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 24px;
+        }
+        
+        .diff-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .diff-row:last-child {
+            border-bottom: none;
+        }
+        
+        .diff-label {
+            color: #ffffff;
+            opacity: 0.7;
+            font-size: 18px;
+        }
+        
+        .diff-value {
+            color: #ccff00;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        /* CTA */
+        .cta-container {
+            text-align: center;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: #ccff00;
+            color: #0a0020;
+            font-size: 28px;
+            font-weight: 700;
+            padding: 24px 64px;
+            border-radius: 12px;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(204, 255, 0, 0.3);
+        }
+        
+        .tagline {
+            color: #ffffff;
+            font-size: 18px;
+            opacity: 0.7;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    
+    <!-- Bauhaus shapes -->
+    <div class="bauhaus bauhaus-circle"></div>
+    <div class="bauhaus bauhaus-rect"></div>
+    <div class="bauhaus bauhaus-triangle"></div>
+    
+    <!-- Overlays -->
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    
+    <!-- Main content -->
+    <div class="container">
+        <div>
+            <!-- Logo -->
+            <div class="logo-container"></div>
+            
+            <!-- Hook -->
+            <div class="hook">
+                <span class="hook-strike">Manual kernel optimization is dead.</span><br>
+                <span class="hook-pivot">Let AI iterate 1500x while you sleep.</span>
+            </div>
+            
+            <!-- Stat pills -->
+            <div class="stats">
+                <div class="stat-pill">
+                    <span class="stat-value">232x</span>
+                    <span class="stat-label">Speedup</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-value">14 days</span>
+                    <span class="stat-label">Timeline</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-value">Top 7%</span>
+                    <span class="stat-label">Rank</span>
+                </div>
+            </div>
+            
+            <!-- Diff card -->
+            <div class="diff-card">
+                <div class="diff-title">🔥 The Framework</div>
+                <div class="diff-row">
+                    <span class="diff-label">Iterations</span>
+                    <span class="diff-value">1500+ submissions</span>
+                </div>
+                <div class="diff-row">
+                    <span class="diff-label">Loop Time</span>
+                    <span class="diff-value">&lt;30 seconds</span>
+                </div>
+                <div class="diff-row">
+                    <span class="diff-label">AI Tool</span>
+                    <span class="diff-value">Codex + Claude</span>
+                </div>
+                <div class="diff-row">
+                    <span class="diff-label">Result</span>
+                    <span class="diff-value">Beat NVIDIA engineers</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CTA -->
+        <div class="cta-container">
+            <a href="https://github.com/christian-varritech/auto-research-kernel" class="cta-button">
+                🍴 FORK THE REPO
+            </a>
+            <div class="tagline">Bold ideas wait for no one.</div>
+        </div>
+    </div>
+</body>
+</html>
